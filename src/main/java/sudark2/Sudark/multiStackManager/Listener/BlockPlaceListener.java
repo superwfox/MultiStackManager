@@ -1,5 +1,6 @@
 package sudark2.Sudark.multiStackManager.Listener;
 
+import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -22,34 +23,29 @@ public class BlockPlaceListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPlace(BlockPlaceEvent e) {
-        Player p = e.getPlayer();
-        EquipmentSlot hand = e.getHand();
-        ItemStack handItem = e.getItemInHand();
-        if (!AmountUtil.hasAmount(handItem)) return;
-        int oldAmount = AmountUtil.getAmount(handItem);
-        long newAmount = (long) oldAmount - 1L;
+        ItemStack live = e.getItemInHand();
+        if (!AmountUtil.hasAmount(live)) return;
+
+        final Player p = e.getPlayer();
+        final EquipmentSlot hand = e.getHand();
+        if (hand == null) return;
+        final ItemStack snapshot = live.clone();
+        final long oldAmount = AmountUtil.getAmount(snapshot);
+        final long newAmount = oldAmount - 1L;
 
         Bukkit.getScheduler().runTask(plugin, () -> {
             PlayerInventory inv = p.getInventory();
-            ItemStack current = hand == EquipmentSlot.OFF_HAND ? inv.getItemInOffHand() : inv.getItemInMainHand();
-            if (current == null || current.getType().isAir()) {
-                if (newAmount > 0) {
-                    ItemStack rebuilt = handItem.clone();
-                    AmountUtil.setAmount(rebuilt, newAmount);
-                    if (hand == EquipmentSlot.OFF_HAND) inv.setItemInOffHand(rebuilt);
-                    else inv.setItemInMainHand(rebuilt);
-                }
-                return;
-            }
-            if (!AmountUtil.hasAmount(current)) return;
-            AmountUtil.setAmount(current, newAmount);
             if (newAmount <= 0) {
                 if (hand == EquipmentSlot.OFF_HAND) inv.setItemInOffHand(null);
                 else inv.setItemInMainHand(null);
-            } else {
-                if (hand == EquipmentSlot.OFF_HAND) inv.setItemInOffHand(current);
-                else inv.setItemInMainHand(current);
+                return;
             }
+            ItemStack rebuilt = snapshot.clone();
+            rebuilt.setAmount(1);
+            AmountUtil.setAmount(rebuilt, newAmount);
+            if (hand == EquipmentSlot.OFF_HAND) inv.setItemInOffHand(rebuilt);
+            else inv.setItemInMainHand(rebuilt);
+            p.sendActionBar(Component.text("§e数量: §f" + newAmount));
         });
     }
 }

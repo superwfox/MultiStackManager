@@ -5,11 +5,11 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>sudark2.Sudark</groupId>
-    <artifactId>multistackmanager</artifactId>
+    <artifactId>MultiStackManager</artifactId>
     <version>1.0</version>
     <packaging>jar</packaging>
 
-    <name>multistackmanager</name>
+    <name>MultiStackManager</name>
 
     <properties>
         <java.version>21</java.version>

@@ -15,7 +15,7 @@ import java.util.Map;
 
 public final class AmountUtil {
 
-    public static final NamespacedKey AMOUNT_KEY = new NamespacedKey("MultiStack", "amount");
+    public static final NamespacedKey AMOUNT_KEY = new NamespacedKey("multistack", "amount");
     public static final String LORE_SIGNATURE = "§0§k§r§r";
 
     private AmountUtil() {}
@@ -115,12 +115,8 @@ public final class AmountUtil {
         if (a.getType() != b.getType()) return false;
         ItemStack ca = a.clone();
         ItemStack cb = b.clone();
-        ca.setAmount(1);
-        cb.setAmount(1);
-        stripOurLore(ca);
-        stripOurLore(cb);
-        clearPdcAmount(ca);
-        clearPdcAmount(cb);
+        setAmount(ca, 1);
+        setAmount(cb, 1);
         return ca.isSimilar(cb);
     }
 

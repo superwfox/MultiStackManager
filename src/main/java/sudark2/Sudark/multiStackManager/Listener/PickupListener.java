@@ -30,7 +30,6 @@ public class PickupListener implements Listener {
             if (remaining <= 0) break;
             ItemStack slot = contents[i];
             if (slot == null || slot.getType().isAir()) continue;
-            if (!AmountUtil.hasAmount(slot)) continue;
             if (!AmountUtil.similarIgnoringAmount(slot, ground)) continue;
             long cur = AmountUtil.getAmount(slot);
             long space = (long) Integer.MAX_VALUE - cur;

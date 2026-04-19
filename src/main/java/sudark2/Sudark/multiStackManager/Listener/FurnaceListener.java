@@ -6,6 +6,7 @@ import org.bukkit.block.Furnace;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.inventory.FurnaceBurnEvent;
 import org.bukkit.event.inventory.FurnaceSmeltEvent;
 import org.bukkit.inventory.FurnaceInventory;
 import org.bukkit.inventory.ItemStack;
@@ -26,33 +27,43 @@ public class FurnaceListener implements Listener {
         if (!(block.getState() instanceof Furnace furnace)) return;
         FurnaceInventory inv = furnace.getInventory();
         ItemStack inputSnapshot = inv.getSmelting() == null ? null : inv.getSmelting().clone();
-        ItemStack resultTemplate = e.getResult() == null ? null : e.getResult().clone();
 
         Bukkit.getScheduler().runTask(plugin, () -> {
             if (!(block.getState() instanceof Furnace f)) return;
             FurnaceInventory fi = f.getInventory();
 
             if (inputSnapshot != null && AmountUtil.hasAmount(inputSnapshot)) {
-                int prev = AmountUtil.getAmount(inputSnapshot);
-                long next = (long) prev - 1L;
-                ItemStack cur = fi.getSmelting();
+                long next = (long) AmountUtil.getAmount(inputSnapshot) - 1L;
                 if (next > 0) {
                     ItemStack rebuilt = inputSnapshot.clone();
+                    rebuilt.setAmount(1);
                     AmountUtil.setAmount(rebuilt, next);
                     fi.setSmelting(rebuilt);
-                } else if (cur != null && AmountUtil.hasAmount(cur)) {
+                } else {
                     fi.setSmelting(null);
                 }
             }
+        });
+    }
 
-            ItemStack result = fi.getResult();
-            if (result != null && !result.getType().isAir() && resultTemplate != null) {
-                if (AmountUtil.hasAmount(result)) return;
-                int stackAmt = result.getAmount();
-                ItemStack promoted = result.clone();
-                promoted.setAmount(1);
-                AmountUtil.setAmount(promoted, stackAmt);
-                fi.setResult(promoted);
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onBurn(FurnaceBurnEvent e) {
+        ItemStack live = e.getFuel();
+        if (!AmountUtil.hasAmount(live)) return;
+        final ItemStack snapshot = live.clone();
+        final long next = (long) AmountUtil.getAmount(snapshot) - 1L;
+        final Block block = e.getBlock();
+
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            if (!(block.getState() instanceof Furnace f)) return;
+            FurnaceInventory fi = f.getInventory();
+            if (next > 0) {
+                ItemStack rebuilt = snapshot.clone();
+                rebuilt.setAmount(1);
+                AmountUtil.setAmount(rebuilt, next);
+                fi.setFuel(rebuilt);
+            } else {
+                fi.setFuel(null);
             }
         });
     }
